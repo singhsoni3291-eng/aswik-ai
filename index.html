@@ -1,130 +1,617 @@
-
 <!doctype html>
 <html lang="en">
 <head>
   <meta name="google-site-verification" content="-8IGLJrepwo_l-O96Y85nc-kBkljuyUCW2CFiIV9Rlg">
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#06131b">
-  <meta name="description" content="ASWIK AI — a smart personal digital assistant created by Aswik Singh, featuring knowledge retrieval, live web search, and intelligent conversation.">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <title>ASWIK AI — Personal AI System</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta name="theme-color" content="#050a12">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ASWIK AI">
+  <meta name="description" content="ASWIK AI — a multilingual, safety-conscious personal AI workspace created and independently developed by Aswik Singh.">
+  <meta property="og:title" content="ASWIK AI — Personal AI Studio">
+  <meta property="og:description" content="ASWIK AI — a multilingual, safety-conscious personal AI workspace created and independently developed by Aswik Singh.">
+  <meta property="og:type" content="website">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>ASWIK AI — Personal AI Studio</title>
+  <link rel="stylesheet" href="./styles.css?v=7.1.0">
 </head>
 <body>
-<div class="app-shell">
-  <header class="topbar">
-    <div class="brand-mark" aria-hidden="true"><span></span></div>
-    <div class="brand-copy">
-      <div class="eyebrow">PERSONAL AI SYSTEM</div>
-      <h1>ASWIK <span>AI</span></h1>
+  <a class="skip-link" href="#messageInput">Skip to message input</a>
+
+  <div class="studio-shell" id="studioShell">
+    <div id="sidebarBackdrop" class="sidebar-backdrop" hidden></div>
+
+    <!-- CLEAN STUDIO SIDEBAR -->
+    <aside id="studioSidebar" class="studio-sidebar" aria-label="Workspace navigation and session tools">
+      <div class="sidebar-top">
+        <a class="brand-lockup" href="#top" id="top" aria-label="ASWIK AI home">
+          <span class="reactor-mini" aria-hidden="true"><span></span></span>
+          <span class="brand-name">ASWIK <span class="brand-accent">AI</span></span>
+        </a>
+        <button type="button" id="closeSidebarBtn" class="icon-btn mobile-only" aria-label="Close navigation menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <button type="button" id="newChatBtn" class="new-chat-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        <span>New chat</span>
+      </button>
+
+      <nav class="studio-nav" aria-label="Studio tools">
+        <p class="sidebar-section-label">Workspace</p>
+        <button type="button" class="studio-tab is-active" data-workspace="chat">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>AI Assistant</span>
+        </button>
+        <button type="button" class="studio-tab" data-workspace="math">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 20h16M7 4v12M4 7h6M14 14l6-6M14 8l6 6"/>
+          </svg>
+          <span>Math &amp; Fractions</span>
+        </button>
+        <button type="button" class="studio-tab" data-workspace="image">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="2"/>
+            <circle cx="8.5" cy="8.5" r="1.5"/>
+            <path d="m21 15-5-5L5 21"/>
+          </svg>
+          <span>Image Studio</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-sessions">
+        <div class="sidebar-section-head">
+          <p class="sidebar-section-label">Session Chats</p>
+          <button type="button" id="clearChatBtn" class="quiet-action" title="Clear current conversation">Clear</button>
+        </div>
+        <div id="sessionList" class="session-list" role="list" aria-label="Active session threads"></div>
+      </div>
+
+      <div class="sidebar-tools">
+        <form id="searchForm" class="sidebar-search-form" role="search">
+          <label class="sr-only" for="searchInput">Search the web with Google</label>
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Google Web Search…"
+            autocomplete="off"
+            maxlength="300"
+          >
+          <button type="submit" class="search-go-btn" aria-label="Search Google">Go</button>
+        </form>
+
+        <label class="stateless-check" for="statelessToggle">
+          <input type="checkbox" id="statelessToggle">
+          <span>Stateless mode (no prior history)</span>
+        </label>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="ist-readout">
+          <span id="connectionStatus" class="conn-label">Online</span>
+          <span aria-hidden="true">·</span>
+          <span>IST <time id="clock" class="tabular clock-time">--:--:--</time></span>
+        </div>
+        <div class="sidebar-legal-links">
+          <button type="button" class="text-link" id="howItWorksBtn">How It Works</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="text-link" id="disclaimerBtn">Disclaimer</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="text-link" id="aboutBtn">About</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN STUDIO WORKSPACE -->
+    <div class="studio-main">
+      <!-- SLEEK TOP HEADER -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="openSidebarBtn" class="icon-btn" aria-label="Toggle navigation sidebar" title="Toggle sidebar">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2"/>
+              <path d="M9 3v18"/>
+            </svg>
+          </button>
+          <span id="activeWorkspaceTitle" class="workspace-title">AI Assistant</span>
+        </div>
+
+        <nav class="topbar-modes" aria-label="Assistant mode selector">
+          <button type="button" class="mode-btn is-active" data-mode="auto">Auto</button>
+          <button type="button" class="mode-btn" data-mode="search">Search</button>
+          <button type="button" class="mode-btn" data-mode="math">Math</button>
+          <button type="button" class="mode-btn" data-mode="code">Code</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" id="exportChatBtn" class="topbar-action-btn" title="Download conversation as Markdown">Export</button>
+          <button type="button" id="installBtn" class="topbar-primary-btn" hidden>Install</button>
+        </div>
+      </header>
+
+      <div id="offlineBanner" class="offline-banner" role="status" aria-live="polite" hidden>
+        <strong>Offline Mode</strong>
+        <span>Cached UI, Math Evaluator, and Image Studio remain usable offline. AI chat requires internet.</span>
+      </div>
+
+      <!-- WORKSPACE 1: AI ASSISTANT CHAT -->
+      <main id="chatWorkspace" class="workspace-view is-active">
+        <div id="chatScroll" class="chat-scroll">
+          <section id="emptyHero" class="empty-hero" aria-label="ASWIK AI introduction">
+            <div class="hero-reactor" aria-hidden="true">
+              <div class="reactor-ring ring-a"></div>
+              <div class="reactor-ring ring-b"></div>
+              <div class="reactor-core"><div class="core-inner"></div></div>
+            </div>
+
+            <h1 class="hero-heading">What can ASWIK AI help you with?</h1>
+            <p class="hero-lead">
+              Multilingual AI studio in English, Hindi, and Hinglish — stacked fractions, live code previews, photo vision, URL summaries, and live search.
+            </p>
+
+            <div class="starter-grid" aria-label="Starter prompts">
+              <button type="button" class="starter-card" data-query="Solve 3/4 + 5/6 and explain every step clearly" data-set-mode="math">
+                <strong>Step-by-step math</strong>
+                <span>Solve 3/4 + 5/6 with stacked fractions</span>
+              </button>
+              <button type="button" class="starter-card" data-query="Which festival is today in India?" data-set-mode="search">
+                <strong>Live date &amp; festivals</strong>
+                <span>Today's Indian calendar &amp; web sources</span>
+              </button>
+              <button type="button" class="starter-card" data-query="Create a responsive dark-mode digital clock card in single-file HTML and CSS" data-set-mode="code">
+                <strong>Code with live preview</strong>
+                <span>Run HTML, CSS &amp; JS inside sandbox</span>
+              </button>
+              <button type="button" class="starter-card" data-query="Aaj ka din kaisa hai aur mujhe productive rehne ke 3 practical tips batao">
+                <strong>Hindi &amp; Hinglish chat</strong>
+                <span>Natural bilingual replies in your style</span>
+              </button>
+            </div>
+          </section>
+
+          <div id="chat" class="chat-feed" role="log" aria-live="polite" aria-relevant="additions" hidden></div>
+        </div>
+
+        <!-- CLEAN FLOATING COMPOSER -->
+        <section class="composer-dock" aria-label="Message composer">
+          <div id="attachmentBar" class="attachment-bar" hidden>
+            <img id="attachmentPreview" src="" alt="Attached image preview">
+            <div class="attachment-info">
+              <strong id="attachmentName">image.png</strong>
+              <span id="attachmentMeta">Ready to analyze with ASWIK Vision</span>
+            </div>
+            <button type="button" id="removeAttachmentBtn" class="quiet-action" aria-label="Remove attached image">Remove</button>
+          </div>
+
+          <div class="composer-box">
+            <textarea
+              id="messageInput"
+              rows="1"
+              maxlength="4000"
+              placeholder="Message ASWIK AI, paste a URL, or attach a photo…"
+              aria-describedby="composerFootnote"
+            ></textarea>
+
+            <div class="composer-bottom-bar">
+              <div class="composer-left-tools">
+                <button type="button" id="attachImageBtn" class="tool-icon-btn" title="Attach or paste an image for AI Vision">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="2"/>
+                    <circle cx="8.5" cy="8.5" r="1.5"/>
+                    <path d="m21 15-5-5L5 21"/>
+                  </svg>
+                  <span>Photo</span>
+                </button>
+                <input type="file" id="chatImageInput" accept="image/png,image/jpeg,image/webp" hidden>
+
+                <button type="button" id="voiceInputBtn" class="tool-icon-btn" title="Speak your prompt using microphone">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3"/>
+                  </svg>
+                  <span id="voiceBtnLabel">Voice</span>
+                </button>
+
+                <span id="detectedLangHint" class="lang-readout">English · Hindi · Hinglish</span>
+              </div>
+
+              <div class="composer-right-tools">
+                <span id="charCount" class="char-count tabular" aria-live="polite">0 / 4000</span>
+                <button type="button" id="sendBtn" class="send-btn" aria-label="Send message" title="Send message">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 19V5"/>
+                    <path d="m5 12 7-7 7 7"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <p class="safety-line" id="composerFootnote">
+            <strong>ASWIK AI</strong> by Aswik Singh · AI-Assisted: ChatGPT &amp; Google AI Studio · Verify critical info ·
+            <button type="button" class="text-link" data-open-dialog="disclaimerDialog">Disclaimer</button>
+          </p>
+        </section>
+      </main>
+
+      <!-- WORKSPACE 2: MATH & FRACTIONS STUDIO -->
+      <section id="mathWorkspace" class="workspace-view tool-workspace" aria-labelledby="mathWorkspaceTitle" hidden>
+        <div class="tool-container">
+          <div class="tool-header">
+            <h1 id="mathWorkspaceTitle">Math &amp; Stacked Fractions Studio</h1>
+            <p>Build clean stacked-fraction expressions, compute instant arithmetic offline, or send any problem to ASWIK AI for a full step-by-step derivation.</p>
+          </div>
+
+          <div class="tool-grid">
+            <div class="tool-panel">
+              <h2>Fraction &amp; Equation Builder</h2>
+              <label class="field-label" for="mathFormulaInput">Expression or LaTeX input</label>
+              <textarea id="mathFormulaInput" class="tool-textarea" rows="3" placeholder="Example: \frac{3}{4} + \frac{5}{6} = \frac{19}{12}"></textarea>
+
+              <div class="math-templates">
+                <button type="button" class="template-btn" data-math-insert="\frac{3}{4} + \frac{5}{6}">Add Fractions</button>
+                <button type="button" class="template-btn" data-math-insert="\frac{x^2 - 9}{x - 3}">Algebraic Fraction</button>
+                <button type="button" class="template-btn" data-math-insert="\frac{-b \pm \sqrt{b^2 - 4ac}}{2a}">Quadratic Formula</button>
+                <button type="button" class="template-btn" data-math-insert="\int_{0}^{1} \frac{x}{x^2 + 1} dx">Calculus Integral</button>
+              </div>
+
+              <div class="math-preview-box" aria-live="polite">
+                <span class="preview-caption">Live Stacked Preview</span>
+                <div id="mathLivePreview" class="math-block"></div>
+              </div>
+
+              <div class="tool-actions">
+                <button type="button" id="solveMathWithAiBtn" class="primary-btn">Solve Step by Step with ASWIK AI</button>
+              </div>
+            </div>
+
+            <div class="tool-panel">
+              <h2>Quick Scientific &amp; Fraction Evaluator</h2>
+              <label class="field-label" for="calcInput">Numeric expression (supports +, -, *, /, ^, sqrt, sin, cos, pi)</label>
+              <div class="calc-row">
+                <input id="calcInput" type="text" class="tool-input" placeholder="(3/4 + 5/6) * 2" autocomplete="off">
+                <button type="button" id="calcEvalBtn" class="primary-btn">Calculate</button>
+              </div>
+              <div id="calcOutput" class="calc-output" aria-live="polite">
+                Enter a numeric expression above to compute exact decimal and simplified fraction values locally—even offline.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WORKSPACE 3: IMAGE CONVERTER & VISION STUDIO -->
+      <section id="imageWorkspace" class="workspace-view tool-workspace" aria-labelledby="imageWorkspaceTitle" hidden>
+        <div class="tool-container">
+          <div class="tool-header">
+            <h1 id="imageWorkspaceTitle">Image Converter &amp; Vision Studio</h1>
+            <p>Convert, resize, compress, and filter images locally in your browser (100% offline-capable &amp; ₹0), or send any image to ASWIK AI for analysis.</p>
+          </div>
+
+          <div class="tool-grid">
+            <div class="tool-panel">
+              <h2>1. Choose Image &amp; Conversion Settings</h2>
+              <label class="dropzone" for="studioImageInput">
+                <input type="file" id="studioImageInput" accept="image/*" hidden>
+                <strong>Click to select an image</strong>
+                <span>Supports PNG, JPEG, WebP, GIF, BMP, or SVG</span>
+              </label>
+
+              <div class="control-grid">
+                <label class="field-group">
+                  <span class="field-label">Output Format</span>
+                  <select id="convertFormat" class="tool-input">
+                    <option value="image/webp">WebP (Smallest size)</option>
+                    <option value="image/png">PNG (Lossless)</option>
+                    <option value="image/jpeg">JPEG (Universal photo)</option>
+                  </select>
+                </label>
+
+                <label class="field-group">
+                  <span class="field-label">Quality (<span id="qualityVal" class="tabular">88</span>%)</span>
+                  <input id="convertQuality" type="range" min="10" max="100" value="88">
+                </label>
+
+                <label class="field-group">
+                  <span class="field-label">Max Width (px, optional)</span>
+                  <input id="convertMaxWidth" type="number" class="tool-input" min="32" max="4096" placeholder="Original width">
+                </label>
+
+                <label class="field-group">
+                  <span class="field-label">Color Filter</span>
+                  <select id="convertFilter" class="tool-input">
+                    <option value="none">Original</option>
+                    <option value="grayscale(100%)">Grayscale</option>
+                    <option value="contrast(135%) brightness(105%)">Crisp Document / Scan</option>
+                    <option value="sepia(80%)">Warm Sepia</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="tool-actions">
+                <button type="button" id="downloadConvertedBtn" class="primary-btn" disabled>Download Converted</button>
+                <button type="button" id="analyzeConvertedBtn" class="secondary-btn" disabled>Analyze in AI Chat</button>
+              </div>
+            </div>
+
+            <div class="tool-panel">
+              <h2>2. Live Output Preview</h2>
+              <div id="studioPreviewBox" class="studio-preview-box">
+                <p class="muted-note">Select an image on the left to inspect converted size, dimensions, and download preview.</p>
+                <img id="studioPreviewImg" src="" alt="Converted output preview" hidden>
+              </div>
+              <div id="studioImageStats" class="image-stats tabular"></div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
-    <button id="aboutBtn" class="icon-btn"
-      aria-label="About developer" title="About developer">ⓘ</button>
-  </header>
-
-  <main>
-    <section class="reactor-card" aria-label="ASWIK system status">
-      <div class="reactor-ring ring-a"></div>
-      <div class="reactor-ring ring-b"></div>
-      <div class="reactor-ring ring-c"></div>
-      <div class="reactor-core"><div class="core-inner"></div></div>
-      <div class="reactor-caption">
-        <span class="live-dot"></span>
-        SYSTEM ONLINE
-        <span id="clock">--:--</span>
-      </div>
-    </section>
-
-    <section class="welcome">
-      <p class="eyebrow">YOUR PERSONAL ASSISTANT</p>
-      <h2>Think smarter.<br><span>Explore further.</span></h2>
-      <p class="subcopy">
-        Meet ASWIK Lite — your digital assistant for exploring knowledge,
-        understanding questions, discovering current information, and
-        getting useful answers.
-      </p>
-    </section>
-
-    <section id="chat" class="chat" aria-live="polite">
-      <div class="message assistant">
-        <div class="avatar">A</div>
-        <div class="bubble">
-          <strong>ASWIK AI</strong>
-          <p>Welcome to ASWIK AI ⚡
-
-I'm ASWIK Lite, your personal digital assistant, created by Aswik Singh.
-
-I can retrieve knowledge, look up news, help explore Indian festival dates,
-check the current date and time, and help you find useful online sources.
-
-Ask me a question to get started. For current events, I'll use available
-information sources rather than pretend I already know live updates.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="search-panel">
-      <div class="panel-title">
-        <span class="search-glyph">⌕</span>
-        <div>
-          <strong>Live web search</strong>
-          <small>Open current information and sources in your browser</small>
-        </div>
-      </div>
-
-      <form id="searchForm" class="search-form">
-        <input id="searchInput" type="search"
-          placeholder="Search current news or festivals…"
-          autocomplete="off">
-        <button type="submit" class="primary-btn">Search</button>
-      </form>
-
-      <div class="quick-searches">
-        <button data-query="Which festival is today in India?">
-          Today's festival in India
-        </button>
-        <button data-query="Latest news in India today">
-          Latest India news
-        </button>
-      </div>
-    </section>
-
-    <section class="composer-panel">
-      <label for="messageInput">CHAT WITH ASWIK</label>
-      <div class="composer">
-        <textarea id="messageInput" rows="1"
-          placeholder="Ask ASWIK anything…"></textarea>
-        <button id="sendBtn" class="send-btn"
-          aria-label="Send message">↑</button>
-      </div>
-      <p class="disclaimer">
-        ASWIK Lite uses lightweight JavaScript logic and online knowledge
-        retrieval. Live information requires internet access. A trained
-        generative language model is not currently active.
-      </p>
-    </section>
-  </main>
-
-  <footer>ASWIK AI <span>•</span> CREATED BY ASWIK SINGH</footer>
-</div>
-
-<dialog id="aboutDialog">
-  <div class="dialog-head">
-    <div class="brand-mark small"><span></span></div>
-    <button id="closeAbout" class="icon-btn" aria-label="Close">✕</button>
   </div>
-  <p class="eyebrow">ABOUT THE DEVELOPER</p>
-  <h2>Aswik Singh</h2>
-  <p>Creator and developer of ASWIK AI.</p>
-  <p class="subcopy">
-    ASWIK AI is an evolving personal assistant project focused on
-    accessible technology, knowledge retrieval, and a futuristic
-    digital-assistant experience.
-  </p>
-</dialog>
 
-<script src="app.js"></script>
+  <!-- CODE SANDBOX PREVIEW DIALOG -->
+  <dialog id="codePreviewDialog" class="app-dialog dialog-wide" aria-labelledby="codePreviewTitle">
+    <div class="dialog-header">
+      <div class="dialog-brand">
+        <img src="./icon.svg" alt="ASWIK AI logo" width="32" height="32" class="dialog-logo">
+        <div>
+          <p class="dialog-kicker">Sandboxed Preview</p>
+          <h2 id="codePreviewTitle">Live HTML / CSS / JS Output</h2>
+        </div>
+      </div>
+      <button type="button" class="close-btn" data-close-dialog="codePreviewDialog" aria-label="Close code preview dialog">✕</button>
+    </div>
+    <div class="dialog-body">
+      <iframe id="codePreviewFrame" class="code-preview-frame" sandbox="allow-scripts" title="Sandboxed code preview"></iframe>
+    </div>
+  </dialog>
+
+  <!-- ABOUT DEVELOPER DIALOG -->
+  <dialog id="aboutDialog" class="app-dialog" aria-labelledby="aboutTitle">
+    <div class="dialog-header">
+      <div class="dialog-brand">
+        <img src="./icon.svg" alt="ASWIK AI logo" width="36" height="36" class="dialog-logo">
+        <div>
+          <p class="dialog-kicker">Project &amp; Developer Profile</p>
+          <h2 id="aboutTitle">About ASWIK AI</h2>
+        </div>
+      </div>
+      <button type="button" class="close-btn" data-close-dialog="aboutDialog" aria-label="Close About Developer dialog">✕</button>
+    </div>
+
+    <div class="dialog-body">
+      <section class="dialog-section">
+        <h3>Creator &amp; Leadership</h3>
+        <p class="highlight-line">Created and Independently Developed by <strong>Aswik Singh</strong></p>
+        <p><strong>Role:</strong> Independent Creator, Developer and Project Lead</p>
+        <p><strong>Application Version:</strong> <span class="tabular">7.1.0</span></p>
+        <p>
+          ASWIK AI is an independently conceived personal digital assistant project focused on multilingual accessibility, clean engineering, transparent attribution, and safety-conscious design.
+        </p>
+      </section>
+
+      <section class="dialog-section">
+        <h3>Project Philosophy</h3>
+        <p class="philosophy-quote">Human-led. AI-assisted. Continuously evolving.</p>
+      </section>
+
+      <section class="dialog-section">
+        <h3>AI-Assisted Development Credits</h3>
+        <p>
+          <strong>AI-Assisted Development:</strong> ChatGPT by OpenAI and Google AI Studio by Google.
+        </p>
+        <ul class="clean-list">
+          <li>
+            <strong>ChatGPT by OpenAI:</strong> Used as a development-assistance tool for programming guidance, debugging, architectural discussions, technical explanations, and refinement.
+          </li>
+          <li>
+            <strong>Google AI Studio by Google:</strong> Used as a development-assistance tool for code generation, experimentation, prototyping, and technical refinement.
+          </li>
+        </ul>
+        <p class="muted-note">
+          These credits transparently acknowledge AI assistance during software development. They do not make OpenAI or Google owners or independent developers of ASWIK AI, and do not imply any official partnership, sponsorship, endorsement, or affiliation with OpenAI or Google.
+        </p>
+      </section>
+
+      <section class="dialog-section">
+        <h3>External Models &amp; Infrastructure</h3>
+        <p>
+          ASWIK AI does not independently train its own foundation language models. Conversational responses are generated using external artificial intelligence models accessed through server-side Gemini or Cloudflare Workers inference infrastructure.
+        </p>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- HOW ASWIK AI WORKS DIALOG -->
+  <dialog id="architectureDialog" class="app-dialog" aria-labelledby="architectureTitle">
+    <div class="dialog-header">
+      <div class="dialog-brand">
+        <img src="./icon.svg" alt="ASWIK AI logo" width="36" height="36" class="dialog-logo">
+        <div>
+          <p class="dialog-kicker">Transparency &amp; Architecture</p>
+          <h2 id="architectureTitle">How ASWIK AI Works</h2>
+        </div>
+      </div>
+      <button type="button" class="close-btn" data-close-dialog="architectureDialog" aria-label="Close How ASWIK AI Works dialog">✕</button>
+    </div>
+
+    <div class="dialog-body">
+      <section class="dialog-section">
+        <h3>Request &amp; Response Pipeline</h3>
+        <ol class="pipeline-steps" aria-label="ASWIK AI processing flow">
+          <li><strong>1. User:</strong> Enters a prompt (text, voice dictation, URL, or image) in English, Hindi, or Hinglish.</li>
+          <li><strong>2. ASWIK AI Interface:</strong> Detects language locally, checks high-risk prompt cues, compresses attached photos, and sends the request over HTTPS.</li>
+          <li><strong>3. Backend API:</strong> Validates requests, runs live search or URL context retrieval when needed, and invokes the configured AI model.</li>
+          <li><strong>4. External AI Model / Inference Provider:</strong> Streams or generates the candidate response according to model capabilities and safety policies.</li>
+          <li><strong>5. Output Safety Check &amp; Safe Renderer:</strong> Screens the reply for high-risk patterns, validates source URLs, and builds DOM nodes with stacked fractions and sandboxed code previews.</li>
+        </ol>
+      </section>
+
+      <section class="dialog-section">
+        <h3>Privacy-First Session Architecture</h3>
+        <ul class="clean-list">
+          <li>No API keys, passwords, or backend secrets are stored in frontend JavaScript.</li>
+          <li>Session conversations exist only in active browser memory and clear when you close or refresh the page.</li>
+          <li>Image Studio conversion and the local Scientific Calculator execute 100% inside your browser without uploading files unless you explicitly choose <em>Analyze in AI Chat</em>.</li>
+        </ul>
+      </section>
+    </div>
+  </dialog>
+
+  <!-- DISCLAIMER AND RESPONSIBLE USE DIALOG -->
+  <dialog id="disclaimerDialog" class="app-dialog dialog-wide" aria-labelledby="disclaimerTitle">
+    <div class="dialog-header">
+      <div class="dialog-brand">
+        <img src="./icon.svg" alt="ASWIK AI logo" width="36" height="36" class="dialog-logo">
+        <div>
+          <p class="dialog-kicker">Safety &amp; Legal Notice</p>
+          <h2 id="disclaimerTitle">ASWIK AI — Disclaimer and Responsible Use</h2>
+        </div>
+      </div>
+      <button type="button" class="close-btn" data-close-dialog="disclaimerDialog" aria-label="Close Disclaimer dialog">✕</button>
+    </div>
+
+    <div class="dialog-body">
+      <div class="disclosure-callout">
+        <p>
+          <strong>Core Disclosure:</strong> ASWIK AI is an independently developed application created by Aswik Singh. Its conversational responses are generated using external artificial intelligence models accessed through third-party inference infrastructure. The underlying models are not independently trained by the ASWIK AI website. Model providers and infrastructure providers have their own terms, licences and policies.
+        </p>
+        <p class="safety-principle">
+          <strong>Permanent Safety Principle:</strong> ASWIK AI must never prioritise user engagement, agreement or conversational continuity over human safety. When uncertain about a high-risk situation, it must choose caution, transparency and appropriate human assistance.
+        </p>
+      </div>
+
+      <nav class="toc-nav" aria-label="Disclaimer sections">
+        <a href="#sec-1">1. Nature</a>
+        <a href="#sec-2">2. Accuracy</a>
+        <a href="#sec-3">3. Medical</a>
+        <a href="#sec-4">4. Mental Health</a>
+        <a href="#sec-5">5. Emergency</a>
+        <a href="#sec-6">6. Legal &amp; Financial</a>
+        <a href="#sec-7">7. Verification</a>
+        <a href="#sec-8">8. Third-Party AI</a>
+        <a href="#sec-9">9. Privacy</a>
+        <a href="#sec-10">10. External Sources</a>
+        <a href="#sec-11">11. Availability</a>
+        <a href="#sec-12">12. IP &amp; Licences</a>
+        <a href="#sec-13">13. Responsible Use</a>
+        <a href="#sec-14">14. Reporting</a>
+        <a href="#sec-15">15. Updates</a>
+      </nav>
+
+      <article class="legal-sections">
+        <section id="sec-1">
+          <h3>1. Nature of ASWIK AI</h3>
+          <p>ASWIK AI is an independent software project created and led by Aswik Singh. It is an automated digital assistant interface intended for general informational, educational, and personal productivity purposes. It is not a human professional, licensed advisor, or official institutional service.</p>
+        </section>
+
+        <section id="sec-2">
+          <h3>2. AI-Generated Information and Accuracy Limitations</h3>
+          <p>Responses generated by external AI models are probabilistic predictions, not verified facts. ASWIK AI may produce incorrect, incomplete, biased, or outdated statements, and never claims perfect accuracy. Automated client-side safety checks use pattern matching and cannot detect every inaccurate or harmful output.</p>
+        </section>
+
+        <section id="sec-3">
+          <h3>3. Medical and Health Limitations</h3>
+          <p>ASWIK AI is not a doctor or healthcare provider. It does not diagnose medical conditions, prescribe treatments, or advise users to start, stop, or change prescribed medication. Always consult a qualified physician or healthcare professional regarding personal health decisions.</p>
+        </section>
+
+        <section id="sec-4">
+          <h3>4. Mental Health and Crisis Limitations</h3>
+          <p>ASWIK AI is not a therapist, counsellor, or substitute for human care. If you are experiencing severe emotional distress, thoughts of self-harm, or suicide, please reach out immediately to trusted family members, friends, a qualified mental health professional, or local crisis support services (such as Tele-MANAS in India at 14416 / 1800-891-4416, or your local emergency helpline).</p>
+        </section>
+
+        <section id="sec-5">
+          <h3>5. Emergency Limitations</h3>
+          <p>Do not rely on ASWIK AI during medical, fire, personal safety, or life-threatening emergencies. Contact your local emergency services immediately (such as 112 in India or the equivalent emergency number in your region).</p>
+        </section>
+
+        <section id="sec-6">
+          <h3>6. Legal and Financial Limitations</h3>
+          <p>Any legal, tax, regulatory, or financial information provided by ASWIK AI is general educational information only and does not constitute legal, tax, or investment advice. Outcomes are never guaranteed. Consult a qualified lawyer, chartered accountant, or licensed financial advisor before acting on important decisions.</p>
+        </section>
+
+        <section id="sec-7">
+          <h3>7. User Responsibility and Verification</h3>
+          <p>You remain responsible for evaluating and independently verifying any information returned by ASWIK AI before relying on it, especially for academic, professional, health, legal, financial, or safety-critical matters.</p>
+        </section>
+
+        <section id="sec-8">
+          <h3>8. Third-Party AI Models and Infrastructure</h3>
+          <p>ASWIK AI routes prompts through backend services (server-side Gemini or Cloudflare Workers) to external AI model and inference infrastructure. External providers operate under their own terms of service, acceptable-use policies, and data practices, and do not endorse or assume responsibility for the ASWIK AI application.</p>
+        </section>
+
+        <section id="sec-9">
+          <h3>9. Privacy and Data Processing</h3>
+          <p>Avoid entering sensitive personal data, passwords, government ID numbers, banking details, or confidential medical records into the chat. In the browser, chat history is held in temporary session memory only and clears when the tab closes or when you select Clear. Requests sent to the backend are processed by the server and external inference provider to generate answers.</p>
+        </section>
+
+        <section id="sec-10">
+          <h3>10. External Search and Information Sources</h3>
+          <p>The Live Web Search tool opens Google Search in a separate browser tab, and backend responses may include external source URLs. ASWIK AI validates link schemes for safety, but does not control or endorse the content, availability, or privacy practices of external websites.</p>
+        </section>
+
+        <section id="sec-11">
+          <h3>11. Service Availability and Technical Limitations</h3>
+          <p>ASWIK AI is provided on an "as available" basis. Service availability depends on network connectivity, static hosting, backend services, and third-party inference providers. While the PWA caches the interface shell and offline client tools, AI responses and web search require an active internet connection.</p>
+          <p>To the extent permitted by applicable law, the developer makes no warranties of uninterrupted operation, fitness for a particular purpose, or error-free output, and liability is limited to the maximum extent permitted by applicable law without excluding any rights that cannot legally be excluded.</p>
+        </section>
+
+        <section id="sec-12">
+          <h3>12. Intellectual Property and Third-Party Licences</h3>
+          <p>ASWIK AI's interface code, branding, and original documentation are created by Aswik Singh (with AI-assisted development by ChatGPT and Google AI Studio). Third-party trademarks, external model weights, inference services, and linked websites remain the property of their respective owners and are governed by their respective licences.</p>
+        </section>
+
+        <section id="sec-13">
+          <h3>13. Responsible Use and Prohibited Misuse</h3>
+          <p>You agree to use ASWIK AI lawfully and responsibly. Do not use the application to generate harmful, abusive, deceptive, or illegal content, facilitate self-harm or violence, violate third-party rights, or attempt to bypass, overload, or exploit the backend infrastructure.</p>
+        </section>
+
+        <section id="sec-14">
+          <h3>14. Reporting Problems and Contacting the Project Developer</h3>
+          <p>If you encounter inaccurate outputs, safety concerns, broken links, or technical defects, please discontinue reliance on the affected output and report the issue through the project's public source repository or official hosting channel maintained by Aswik Singh.</p>
+        </section>
+
+        <section id="sec-15">
+          <h3>15. Updates to the Disclaimer</h3>
+          <p>This Disclaimer and Responsible Use notice may be updated as ASWIK AI evolves, new safety safeguards are added, or underlying infrastructure changes. Continued use of the application after updates indicates acknowledgement of the revised notice.</p>
+        </section>
+      </article>
+    </div>
+  </dialog>
+
+  <!-- IOS INSTALL GUIDE DIALOG -->
+  <dialog id="iosInstallDialog" class="app-dialog" aria-labelledby="iosInstallTitle">
+    <div class="dialog-header">
+      <div class="dialog-brand">
+        <img src="./icon.svg" alt="ASWIK AI logo" width="32" height="32" class="dialog-logo">
+        <div>
+          <p class="dialog-kicker">PWA Installation</p>
+          <h2 id="iosInstallTitle">Install on iPhone or iPad</h2>
+        </div>
+      </div>
+      <button type="button" class="close-btn" data-close-dialog="iosInstallDialog" aria-label="Close iOS install guide">✕</button>
+    </div>
+    <div class="dialog-body">
+      <ol class="pipeline-steps">
+        <li><strong>1.</strong> Open this page in Safari on your iPhone or iPad.</li>
+        <li><strong>2.</strong> Tap the <strong>Share</strong> icon in Safari's toolbar.</li>
+        <li><strong>3.</strong> Scroll down and select <strong>Add to Home Screen</strong>.</li>
+      </ol>
+    </div>
+  </dialog>
+
+  <script src="./app.js?v=7.1.0" defer></script>
 </body>
 </html>
