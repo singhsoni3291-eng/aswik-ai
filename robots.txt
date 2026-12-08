@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://singhsoni3291-eng.github.io/aswik-ai/sitemap.xml
